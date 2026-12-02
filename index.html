@@ -75,6 +75,10 @@
         saveBg: "",
         saveInk: "",
         saveImg: "",
+        menuLabel: "Menu",
+        menuShow: true,
+        menuBg: "",
+        menuInk: "",
         contactNote: "",
         contactLinks: true,
         extra: [],
@@ -1882,7 +1886,14 @@
       /* ===== MENU (Fiasy) ===== */
       #menuBtn .mn-chev { width: 20px; height: 20px; flex: none; transition: transform .25s; }
       #menuBtn[aria-expanded="true"] .mn-chev { transform: rotate(180deg); }
-      #menuWrap { text-align: left; }
+      #menuBtn.own-menu { background: var(--menu-bg, var(--accent)); color: var(--menu-ink, var(--accent-ink)); border-color: var(--menu-bg, var(--accent)); }
+      #menuBtn.own-menu:hover { background: var(--menu-bg, var(--accent)); }
+      /* keep the menu inside the card width so the buttons never stretch past the header */
+      .actions { grid-template-columns: minmax(0, 1fr); }
+      #links { grid-template-columns: minmax(0, 1fr); }
+      #menuWrap { text-align: left; min-width: 0; max-width: 100%; width: 100%; }
+      .mn-chips { max-width: 100%; width: 100%; }
+      .mn-cat { min-width: 0; }
       #menuWrap:not([hidden]) { animation: mnOpen .3s ease; }
       @keyframes mnOpen { from { opacity: 0; transform: translateY(-8px); } }
       .mn-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 6px; position: sticky; top: 0; z-index: 3; }
@@ -1892,10 +1903,11 @@
       .mn-cat h2 { font-family: Georgia, "Times New Roman", serif; font-size: 21px; letter-spacing: .04em; text-transform: uppercase; padding-bottom: 10px; border-bottom: 1px solid var(--panel-line); }
       .mn-head, .mn-row { display: grid; align-items: baseline; gap: 8px; }
       .mn-head { margin-top: 12px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+      .mn-row > span:first-child { overflow-wrap: anywhere; }
       .mn-row { padding: 10px 0; border-bottom: 1px dashed var(--panel-line); font-size: 15px; }
       .mn-row:last-child { border-bottom: 0; }
-      .mn-c2 { grid-template-columns: 1fr 68px 68px; }
-      .mn-c1 { grid-template-columns: 1fr 76px; }
+      .mn-c2 { grid-template-columns: minmax(0, 1fr) 68px 68px; }
+      .mn-c1 { grid-template-columns: minmax(0, 1fr) 76px; }
       .mn-num { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
       .mn-dash { color: var(--muted); font-weight: 400; }
       .mn-g { margin-top: 14px; font-weight: 800; font-size: 15px; color: var(--accent); }
@@ -2099,7 +2111,7 @@
           <span id="saveLbl">Save to Contacts</span>
         </button>
                 <button class="btn primary" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuWrap">
-          <span>Menu</span>
+          <span id="mnLbl">Menu</span>
           <svg class="mn-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div id="menuWrap" hidden>
@@ -2428,6 +2440,10 @@
         saveBg: "",
         saveInk: "",
         saveImg: "",
+        menuLabel: "Menu",
+        menuShow: true,
+        menuBg: "",
+        menuInk: "",
         contactLinks: true,
         phone2: "",
         email2: "",
@@ -3382,6 +3398,10 @@
         "saveBg",
         "saveInk",
         "saveImg",
+        "menuLabel",
+        "menuShow",
+        "menuBg",
+        "menuInk",
         "uiShow",
         "uiLabel",
         "uiPalette",
@@ -4601,6 +4621,15 @@
           } else n = svgNode();
           ic.replaceWith(n);
         }
+        const mb = $("menuBtn");
+        if (mb) {
+          $("mnLbl").textContent = CONFIG.menuLabel || "Menu";
+          mb.style.display = CONFIG.menuShow === false ? "none" : "";
+          if (CONFIG.menuShow === false) $("menuWrap").setAttribute("hidden", "");
+          hx(CONFIG.menuBg) ? root.style.setProperty("--menu-bg", CONFIG.menuBg) : root.style.removeProperty("--menu-bg");
+          hx(CONFIG.menuInk) ? root.style.setProperty("--menu-ink", CONFIG.menuInk) : root.style.removeProperty("--menu-ink");
+          mb.classList.toggle("own-menu", hx(CONFIG.menuBg) || hx(CONFIG.menuInk));
+        }
         const fab = $("fab"),
           b = $("editLinksBtn"),
           p = $("cust-toggle");
@@ -4721,6 +4750,32 @@
         });
         t.append(toggle("Show button", "saveShow"), toggle("Include my links", "contactLinks"));
         b.appendChild(t);
+        sec("Menu button");
+        tf(b, "Button text", "menuLabel", "Menu");
+        hint("Button color");
+        b.appendChild(
+          colorPicker(CONFIG.menuBg || "#f4b39b", (v) => {
+            CONFIG.menuBg = v;
+            lpChanged(false);
+          }).el,
+        );
+        hint("Text color");
+        b.appendChild(
+          colorPicker(CONFIG.menuInk || "#1c3a20", (v) => {
+            CONFIG.menuInk = v;
+            lpChanged(false);
+          }).el,
+        );
+        const mrow = mk("div", { className: "toggles" }),
+          mrst = mk("button", { type: "button", className: "sbtn sm", textContent: "Reset look" });
+        mrst.onclick = () => {
+          CONFIG.menuBg = "";
+          CONFIG.menuInk = "";
+          lpChanged(false);
+          buildContact();
+        };
+        mrow.append(toggle("Show button", "menuShow"), mrst);
+        b.appendChild(mrow);
         sec("Contact details saved to the phone");
         [
           ["firstName", "First name"],
